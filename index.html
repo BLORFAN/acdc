@@ -1,0 +1,901 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Courant Continu vs Alternatif - Tutoriel Simplifié</title>
+    <style>
+        :root {
+            --primary: #3498db;
+            --secondary: #2ecc71;
+            --accent: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --dc-color: #2ecc71;
+            --ac-color: #f39c12;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Sans MS', 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        header {
+            background: linear-gradient(135deg, var(--primary), #2980b9);
+            color: white;
+            padding: 2rem 0;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+        }
+        
+        .author {
+            font-size: 1.2rem;
+            font-weight: bold;
+            margin-top: 0.5rem;
+            color: var(--light);
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+        
+        h1, h2, h3 {
+            margin-bottom: 1rem;
+            color: var(--primary);
+        }
+        
+        h1 {
+            font-size: 2.5rem;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        h2 {
+            font-size: 2rem;
+            border-bottom: 3px solid var(--secondary);
+            padding-bottom: 0.5rem;
+            margin-top: 2rem;
+        }
+        
+        h3 {
+            font-size: 1.5rem;
+            color: var(--secondary);
+        }
+        
+        p {
+            margin-bottom: 1.2rem;
+            font-size: 1.1rem;
+        }
+        
+        .card {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .comparison-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .comparison-item {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            transition: transform 0.3s ease;
+        }
+        
+        .comparison-item:hover {
+            transform: scale(1.02);
+        }
+        
+        .dc-item {
+            border-top: 8px solid var(--dc-color);
+            background: linear-gradient(to bottom, #e8f8f1, white);
+        }
+        
+        .ac-item {
+            border-top: 8px solid var(--ac-color);
+            background: linear-gradient(to bottom, #fef9e7, white);
+        }
+        
+        .example-box {
+            background: var(--light);
+            border-radius: 10px;
+            padding: 1.2rem;
+            margin: 1rem 0;
+            border-left: 6px solid var(--primary);
+        }
+        
+        .animation-container {
+            height: 300px;
+            background: white;
+            border-radius: 15px;
+            margin: 2rem 0;
+            position: relative;
+            overflow: hidden;
+            box-shadow: 0 6px 15px rgba(0, 0, 0, 0.1);
+        }
+        
+        .graph-container {
+            position: relative;
+            height: 100%;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .graph-controls {
+            padding: 1rem;
+            background: #f8f9fa;
+            border-bottom: 1px solid #dee2e6;
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .graph-controls button {
+            padding: 10px 20px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 25px;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.2s;
+            font-weight: bold;
+        }
+        
+        .graph-controls button:hover {
+            background: #2980b9;
+            transform: scale(1.05);
+        }
+        
+        .graph-area {
+            flex: 1;
+            position: relative;
+            padding: 1rem;
+        }
+        
+        .graph-axis {
+            position: absolute;
+            background: var(--dark);
+        }
+        
+        .x-axis {
+            bottom: 50%;
+            left: 0;
+            width: 100%;
+            height: 2px;
+        }
+        
+        .y-axis {
+            left: 10%;
+            top: 0;
+            width: 2px;
+            height: 100%;
+        }
+        
+        .graph-labels {
+            position: absolute;
+            font-size: 0.8rem;
+            color: var(--dark);
+            font-weight: bold;
+        }
+        
+        .time-label {
+            bottom: 45%;
+            right: 5%;
+        }
+        
+        .voltage-label {
+            left: 5%;
+            top: 10%;
+        }
+        
+        .dc-signal {
+            position: absolute;
+            bottom: 50%;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: var(--dc-color);
+            box-shadow: 0 0 10px rgba(46, 204, 113, 0.5);
+        }
+        
+        .ac-signal {
+            position: absolute;
+            bottom: 50%;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            overflow: hidden;
+        }
+        
+        .ac-wave {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            width: 200%;
+            height: 100%;
+            background: transparent;
+        }
+        
+        .ac-wave-path {
+            fill: none;
+            stroke: var(--ac-color);
+            stroke-width: 4;
+            filter: drop-shadow(0 0 5px rgba(243, 156, 18, 0.5));
+        }
+        
+        .electron {
+            position: absolute;
+            width: 15px;
+            height: 15px;
+            border-radius: 50%;
+            z-index: 10;
+        }
+        
+        .dc-electron {
+            background: var(--dc-color);
+            box-shadow: 0 0 10px var(--dc-color);
+            animation: dc-electron-flow 3s infinite linear;
+        }
+        
+        .ac-electron {
+            background: var(--ac-color);
+            box-shadow: 0 0 10px var(--ac-color);
+            animation: ac-electron-flow 3s infinite alternate;
+        }
+        
+        .formula-box {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            font-family: 'Courier New', monospace;
+            border-left: 6px solid var(--accent);
+            text-align: center;
+        }
+        
+        .converter-animation {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 150px;
+            margin: 2rem 0;
+            position: relative;
+        }
+        
+        .converter-box {
+            width: 100px;
+            height: 70px;
+            background: var(--light);
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            position: relative;
+            z-index: 2;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            font-size: 1.2rem;
+        }
+        
+        .converter-line {
+            flex: 1;
+            height: 6px;
+            background: var(--dark);
+            position: relative;
+            overflow: hidden;
+            border-radius: 3px;
+        }
+        
+        .rectifier-container {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+            margin: 2rem 0;
+        }
+        
+        .rectifier-type {
+            background: white;
+            border-radius: 15px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+        }
+        
+        .circuit-animation {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            height: 250px;
+            margin: 1rem 0;
+            position: relative;
+        }
+        
+        .circuit-diagram {
+            flex: 1;
+            height: 100%;
+            position: relative;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .wave-diagram {
+            flex: 1;
+            height: 100%;
+            position: relative;
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 1rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .rectifier-figure {
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+        }
+        
+        .rectifier-svg {
+            max-width: 100%;
+            max-height: 80%;
+        }
+        
+        .rectifier-caption {
+            margin-top: 10px;
+            font-weight: bold;
+            text-align: center;
+            color: var(--primary);
+        }
+        
+        .fun-fact {
+            background: linear-gradient(135deg, #ffeaa7, #fab1a0);
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            border-left: 6px solid #e17055;
+            font-style: italic;
+        }
+        
+        .quiz-box {
+            background: linear-gradient(135deg, #a29bfe, #6c5ce7);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            color: white;
+            text-align: center;
+        }
+        
+        .quiz-question {
+            font-size: 1.2rem;
+            margin-bottom: 1rem;
+            font-weight: bold;
+        }
+        
+        .quiz-options {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+        }
+        
+        .quiz-option {
+            padding: 10px 15px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+        
+        .quiz-option:hover {
+            background: rgba(255, 255, 255, 0.3);
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            text-align: center;
+            padding: 2rem 0;
+            margin-top: 3rem;
+        }
+        
+        .copyright {
+            font-size: 1rem;
+            margin-top: 1rem;
+        }
+        
+        @keyframes dc-electron-flow {
+            0% {
+                left: 0;
+            }
+            100% {
+                left: 100%;
+            }
+        }
+        
+        @keyframes ac-electron-flow {
+            0%, 100% {
+                left: 10%;
+            }
+            25% {
+                left: 30%;
+            }
+            50% {
+                left: 60%;
+            }
+            75% {
+                left: 30%;
+            }
+        }
+        
+        @keyframes ac-wave-move {
+            0% {
+                transform: translateX(0);
+            }
+            100% {
+                transform: translateX(-50%);
+            }
+        }
+        
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+            50% {
+                transform: scale(1.05);
+            }
+            100% {
+                transform: scale(1);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .comparison-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            h2 {
+                font-size: 1.7rem;
+            }
+            
+            .converter-animation {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .converter-line {
+                width: 6px;
+                height: 50px;
+            }
+            
+            .circuit-animation {
+                flex-direction: column;
+                height: auto;
+            }
+            
+            .circuit-diagram, .wave-diagram {
+                height: 200px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <h1>⚡ Courant Continu vs Alternatif ⚡</h1>
+        <div class="author">Un tutoriel amusant par Dr. A. BLORFAN</div>
+    </header>
+    
+    <div class="container">
+        <section class="card">
+            <h2> C'est quoi la différence?</h2>
+            <p>Imagine que l'électricité, c'est comme de l'eau qui coule dans un tuyau. Il y a deux façons de faire couler cette eau :</p>
+            
+            <div class="comparison-grid">
+                <div class="comparison-item dc-item">
+                    <h3>🔋 Courant Continu (DC)</h3>
+                    <p>Comme une rivière qui coule toujours dans le même sens. L'eau avance droit devant, sans jamais revenir en arrière.</p>
+                    <div class="example-box">
+                        <h4>💡 Exemples dans la vie :</h4>
+                        <ul>
+                            <li>Piles et batteries 🔋</li>
+                            <li>Panneaux solaires ☀️</li>
+                            <li>Téléphones portables 📱</li>
+                            <li>Voitures électriques 🚗</li>
+                        </ul>
+                    </div>
+                </div>
+                
+                <div class="comparison-item ac-item">
+                    <h3>🔌 Courant Alternatif (AC)</h3>
+                    <p>Comme les vagues de la mer qui vont et viennent. L'eau avance puis recule, encore et encore.</p>
+                    <div class="example-box">
+                        <h4>💡 Exemples dans la vie :</h4>
+                        <ul>
+                            <li>Prises murales 🏠</li>
+                            <li>Éclairage public 💡</li>
+                            <li>Électroménager 🧺</li>
+                            <li>Moteurs industriels 🏭</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="card">
+            <h2>👀 Regarde la différence!</h2>
+            <div class="animation-container">
+                <div class="graph-container">
+                    <div class="graph-controls">
+                        <button id="showDC">Voir DC 🔋</button>
+                        <button id="showAC">Voir AC 🔌</button>
+                        <button id="showBoth">Voir les deux 👀</button>
+                    </div>
+                    <div class="graph-area">
+                        <div class="graph-axis x-axis"></div>
+                        <div class="graph-axis y-axis"></div>
+                        
+                        <div class="graph-labels time-label">Temps</div>
+                        <div class="graph-labels voltage-label">Tension</div>
+                        
+                        <div class="dc-signal" id="dcSignal"></div>
+                        
+                        <div class="ac-signal" id="acSignal">
+                            <svg class="ac-wave" viewBox="0 0 200 100" preserveAspectRatio="none">
+                                <path class="ac-wave-path" d="M0,50 C25,0 75,100 100,50 S175,0 200,50" />
+                            </svg>
+                        </div>
+                        
+                        <div class="electron dc-electron" id="dcElectron"></div>
+                        <div class="electron ac-electron" id="acElectron"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="fun-fact">
+                <h3>🤔 Le savais-tu?</h3>
+                <p>La plupart des appareils électroniques (téléphones, ordinateurs) fonctionnent en courant continu, mais nos prises murales délivrent du courant alternatif. C'est pourquoi nous avons besoin de chargeurs qui convertissent le AC en DC!</p>
+            </div>
+        </section>
+        
+        <section class="card">
+            <h2>🔄 Conversion AC ↔ DC</h2>
+            <p>Parfois, nous devons convertir le courant alternatif en continu, et vice versa. Voici comment ça marche :</p>
+            
+            <div class="converter-animation">
+                <div class="converter-box" style="background-color: var(--ac-color); color: white;">
+                    AC 🔌
+                </div>
+                <div class="converter-line">
+                    <div class="electron ac-electron"></div>
+                </div>
+                <div class="converter-box" style="background-color: #8e44aa; color: white;">
+                    Redresseur
+                </div>
+                <div class="converter-line">
+                    <div class="electron dc-electron"></div>
+                </div>
+                <div class="converter-box" style="background-color: var(--dc-color); color: white;">
+                    DC 🔋
+                </div>
+            </div>
+            
+            <div class="converter-animation">
+                <div class="converter-box" style="background-color: var(--dc-color); color: white;">
+                    DC 🔋
+                </div>
+                <div class="converter-line">
+                    <div class="electron dc-electron"></div>
+                </div>
+                <div class="converter-box" style="background-color: #8e44aa; color: white;">
+                    Onduleur
+                </div>
+                <div class="converter-line">
+                    <div class="electron ac-electron"></div>
+                </div>
+                <div class="converter-box" style="background-color: var(--ac-color); color: white;">
+                    AC 🔌
+                </div>
+            </div>
+            
+            <div class="fun-fact">
+                <h3>💡 À retenir</h3>
+                <p>Les <strong>redresseurs</strong> convertissent AC → DC (comme dans les chargeurs de téléphone)<br>
+                Les <strong>onduleurs</strong> convertissent DC → AC (comme dans les voitures électriques pour utiliser des appareils normaux)</p>
+            </div>
+        </section>
+        
+        <section class="card">
+            <h2>🔧 Les différents types de redresseurs</h2>
+            <p>Il existe plusieurs façons de convertir le courant alternatif en continu. Voici les plus courantes :</p>
+            
+            <div class="rectifier-container">
+                <!-- Redresseur monoalternance -->
+                <div class="rectifier-type">
+                    <h3>1. Redresseur Simple (1 diode) 🚧</h3>
+                    <p>Comme une porte à sens unique : une seule moitié des vagues peut passer.</p>
+                    
+                    <div class="circuit-animation">
+                        <div class="circuit-diagram">
+                            <div class="rectifier-figure">
+                                <svg class="rectifier-svg" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Source AC -->
+                                    <circle cx="50" cy="75" r="20" fill="none" stroke="#f39c12" stroke-width="3"/>
+                                    <text x="45" y="80" font-size="16" fill="#f39c12">~</text>
+                                    <text x="30" y="110" font-size="12" fill="#2c3e50">AC</text>
+                                    
+                                    <!-- Diode -->
+                                    <path d="M100 65 L120 65 L130 75 L120 85 L100 85 Z" fill="#e74c3c" stroke="#000" stroke-width="2"/>
+                                    <line x1="120" y1="65" x2="120" y2="85" stroke="#000" stroke-width="2"/>
+                                    <text x="105" y="100" font-size="12" fill="#2c3e50">🚧</text>
+                                    
+                                    <!-- Résistance (charge) -->
+                                    <rect x="160" y="70" width="60" height="10" fill="#f39c12" stroke="#000" stroke-width="1"/>
+                                    <line x1="170" y1="70" x2="170" y2="80" stroke="#000" stroke-width="2"/>
+                                    <line x1="210" y1="70" x2="210" y2="80" stroke="#000" stroke-width="2"/>
+                                    <text x="175" y="95" font-size="12" fill="#2c3e50">💡</text>
+                                    
+                                    <!-- Fils de connexion -->
+                                    <line x1="70" y1="75" x2="100" y2="75" stroke="#7f8c8d" stroke-width="3"/>
+                                    <line x1="130" y1="75" x2="160" y2="75" stroke="#7f8c8d" stroke-width="3"/>
+                                    <line x1="220" y1="75" x2="250" y2="75" stroke="#7f8c8d" stroke-width="3"/>
+                                    
+                                    <!-- Labels tension -->
+                                    <text x="260" y="75" font-size="14" fill="#2c3e50">DC</text>
+                                </svg>
+                                <div class="rectifier-caption">Figure 1: Redresseur Simple</div>
+                            </div>
+                        </div>
+                        <div class="wave-diagram">
+                            <div class="rectifier-figure">
+                                <svg class="rectifier-svg" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Onde d'entrée AC -->
+                                    <path d="M50,50 C70,20 90,80 110,50 S150,50 170,50 S190,20 210,50" 
+                                          stroke="#f39c12" stroke-width="3" fill="none"/>
+                                    <text x="50" y="30" font-size="12" fill="#2c3e50">Entrée AC</text>
+                                    
+                                    <!-- Onde de sortie DC -->
+                                    <path d="M50,120 L110,120 L110,80 L170,80 L170,120 L230,120" 
+                                          stroke="#2ecc71" stroke-width="3" fill="none"/>
+                                    <text x="50" y="140" font-size="12" fill="#2c3e50">Sortie DC</text>
+                                </svg>
+                                <div class="rectifier-caption">La moitié des vagues passe</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="formula-box">
+                        <p>💡 <strong>Avantage:</strong> Simple et pas cher<br>
+                        ⚠️ <strong>Inconvénient:</strong> Moins efficace</p>
+                    </div>
+                </div>
+                
+                <!-- Redresseur en pont -->
+                <div class="rectifier-type">
+                    <h3>2. Redresseur en Pont (4 diodes) 🌉</h3>
+                    <p>Comme un pont à 4 portes : toutes les vagues passent, mais toujours dans le même sens.</p>
+                    
+                    <div class="circuit-animation">
+                        <div class="circuit-diagram">
+                            <div class="rectifier-figure">
+                                <svg class="rectifier-svg" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Pont de diodes -->
+                                    <rect x="50" y="50" width="120" height="50" fill="#f8f9fa" stroke="#7f8c8d" stroke-width="2"/>
+                                    <text x="80" y="75" font-size="14" fill="#2c3e50">Pont de</text>
+                                    <text x="85" y="90" font-size="14" fill="#2c3e50">Diodes</text>
+                                    <text x="95" y="105" font-size="20" fill="#2c3e50">🌉</text>
+                                    
+                                    <!-- Source AC -->
+                                    <circle cx="30" cy="75" r="15" fill="none" stroke="#f39c12" stroke-width="2"/>
+                                    <text x="25" y="80" font-size="12" fill="#f39c12">~</text>
+                                    <line x1="15" y1="75" x2="50" y2="75" stroke="#7f8c8d" stroke-width="3"/>
+                                    
+                                    <!-- Résistance (charge) -->
+                                    <rect x="190" y="70" width="60" height="10" fill="#f39c12" stroke="#000" stroke-width="1"/>
+                                    <line x1="200" y1="70" x2="200" y2="80" stroke="#000" stroke-width="2"/>
+                                    <line x1="240" y1="70" x2="240" y2="80" stroke="#000" stroke-width="2"/>
+                                    <text x="205" y="95" font-size="12" fill="#2c3e50">💡</text>
+                                    
+                                    <!-- Fils de connexion -->
+                                    <line x1="170" y1="75" x2="190" y2="75" stroke="#7f8c8d" stroke-width="3"/>
+                                    <line x1="250" y1="75" x2="270" y2="75" stroke="#7f8c8d" stroke-width="3"/>
+                                    
+                                    <!-- Labels tension -->
+                                    <text x="275" y="75" font-size="14" fill="#2c3e50">DC</text>
+                                </svg>
+                                <div class="rectifier-caption">Figure 2: Redresseur en Pont</div>
+                            </div>
+                        </div>
+                        <div class="wave-diagram">
+                            <div class="rectifier-figure">
+                                <svg class="rectifier-svg" viewBox="0 0 300 150" xmlns="http://www.w3.org/2000/svg">
+                                    <!-- Onde d'entrée AC -->
+                                    <path d="M50,50 C70,20 90,80 110,50 S150,50 170,50 S190,20 210,50" 
+                                          stroke="#f39c12" stroke-width="3" fill="none"/>
+                                    <text x="50" y="30" font-size="12" fill="#2c3e50">Entrée AC</text>
+                                    
+                                    <!-- Onde de sortie DC -->
+                                    <path d="M50,120 L80,120 L80,80 L110,80 L110,120 L140,120 L140,80 L170,80 L170,120 L200,120 L200,80 L230,80 L230,120" 
+                                          stroke="#2ecc71" stroke-width="3" fill="none"/>
+                                    <text x="50" y="140" font-size="12" fill="#2c3e50">Sortie DC</text>
+                                </svg>
+                                <div class="rectifier-caption">Toutes les vagues passent!</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="formula-box">
+                        <p>💡 <strong>Avantage:</strong> Très efficace<br>
+                        ⚠️ <strong>Inconvénient:</strong> Plus compliqué</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="card">
+            <h2>🧠 Petit Quiz</h2>
+            <div class="quiz-box">
+                <div class="quiz-question">Quel type de courant est produit par les batteries?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">Courant Continu (DC)</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">Courant Alternatif (AC)</div>
+                </div>
+                
+                <div class="quiz-question" style="margin-top: 1.5rem;">Quel appareil convertit le AC en DC?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">Onduleur</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">Redresseur</div>
+                </div>
+                
+                <div class="quiz-question" style="margin-top: 1.5rem;">Dans un redresseur simple, combien de diodes utilise-t-on?</div>
+                <div class="quiz-options">
+                    <div class="quiz-option" onclick="checkAnswer(this, true)">1 diode</div>
+                    <div class="quiz-option" onclick="checkAnswer(this, false)">4 diodes</div>
+                </div>
+            </div>
+        </section>
+        
+        <section class="card pulse">
+            <h2>🎉 Félicitations!</h2>
+            <p>Tu as maintenant compris la différence entre le courant continu et alternatif! Tu sais aussi comment on les convertit et à quoi ils servent.</p>
+            <div class="fun-fact">
+                <h3>🌟 Le savais-tu?</h3>
+                <p>La "guerre des courants" entre Thomas Edison (DC) et Nikola Tesla (AC) a façonné notre monde électrique moderne. Finalement, c'est le courant alternatif qui a gagné pour le transport sur de longues distances!</p>
+            </div>
+        </section>
+    </div>
+    
+    <footer>
+        <div class="container">
+            <p>Ce tutoriel a été créé pour rendre l'apprentissage de l'électricité amusant et accessible.</p>
+            <div class="copyright">© Copyright protégé Dr. A. BLORFAN - Tous droits réservés</div>
+        </div>
+    </footer>
+    
+    <script>
+        // Animation pour les signaux et électrons
+        document.addEventListener('DOMContentLoaded', function() {
+            const dcSignal = document.getElementById('dcSignal');
+            const acSignal = document.getElementById('acSignal');
+            const dcElectron = document.getElementById('dcElectron');
+            const acElectron = document.getElementById('acElectron');
+            const acWave = document.querySelector('.ac-wave');
+            
+            const showDCBtn = document.getElementById('showDC');
+            const showACBtn = document.getElementById('showAC');
+            const showBothBtn = document.getElementById('showBoth');
+            
+            // Animation pour l'onde AC
+            acWave.style.animation = 'ac-wave-move 4s infinite linear';
+            
+            // Fonctions pour afficher/masquer les signaux
+            function showDC() {
+                dcSignal.style.opacity = '1';
+                dcElectron.style.opacity = '1';
+                acSignal.style.opacity = '0';
+                acElectron.style.opacity = '0';
+            }
+            
+            function showAC() {
+                dcSignal.style.opacity = '0';
+                dcElectron.style.opacity = '0';
+                acSignal.style.opacity = '1';
+                acElectron.style.opacity = '1';
+            }
+            
+            function showBoth() {
+                dcSignal.style.opacity = '1';
+                dcElectron.style.opacity = '1';
+                acSignal.style.opacity = '1';
+                acElectron.style.opacity = '1';
+            }
+            
+            // Événements pour les boutons
+            showDCBtn.addEventListener('click', showDC);
+            showACBtn.addEventListener('click', showAC);
+            showBothBtn.addEventListener('click', showBoth);
+            
+            // Afficher les deux par défaut
+            showBoth();
+            
+            // Animation pour les électrons
+            function animateDCElectron() {
+                dcElectron.style.animation = 'none';
+                setTimeout(() => {
+                    dcElectron.style.animation = 'dc-electron-flow 3s infinite linear';
+                }, 10);
+            }
+            
+            function animateACElectron() {
+                acElectron.style.animation = 'none';
+                setTimeout(() => {
+                    acElectron.style.animation = 'ac-electron-flow 3s infinite alternate';
+                }, 10);
+            }
+            
+            // Redémarrage périodique des animations
+            setInterval(animateDCElectron, 3000);
+            setInterval(animateACElectron, 3000);
+        });
+        
+        // Fonction pour le quiz
+        function checkAnswer(element, isCorrect) {
+            const allOptions = element.parentElement.querySelectorAll('.quiz-option');
+            
+            allOptions.forEach(opt => {
+                opt.style.background = 'rgba(255, 255, 255, 0.2)';
+            });
+            
+            if (isCorrect) {
+                element.style.background = 'rgba(46, 204, 113, 0.7)';
+            } else {
+                element.style.background = 'rgba(231, 76, 60, 0.7)';
+                
+                // Trouver et mettre en évidence la bonne réponse
+                allOptions.forEach(opt => {
+                    if (opt !== element && opt.onclick.toString().includes('true')) {
+                        opt.style.background = 'rgba(46, 204, 113, 0.7)';
+                    }
+                });
+            }
+        }
+    </script>
+</body>
+</html>
